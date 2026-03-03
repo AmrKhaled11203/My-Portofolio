@@ -15,7 +15,7 @@ const schema = z.object({
   type: z.string().min(3),
   description: z.string().min(10),
   longDescription: z.string().min(10).optional(),
-  category: z.enum(["primary", "secondary", "white"]).default("primary"),
+  category: z.enum(["primary", "secondary", "white"]),
   techStack: z.string().optional(),
   liveUrl: z.string().optional(),
   githubUrl: z.string().optional(),
@@ -34,6 +34,7 @@ export default function NewProjectPage() {
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
+      category: "primary",
       featured: false,
     },
   });
