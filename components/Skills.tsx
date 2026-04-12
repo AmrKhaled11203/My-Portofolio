@@ -8,6 +8,7 @@ import { skillService, Skill } from "@/services/skillService";
 const categoryMeta = {
   Frontend: { icon: "devices", color: "primary" as const },
   Backend: { icon: "dns", color: "secondary" as const },
+  Mobile: { icon: "smartphone", color: "primary" as const },
   Animations: { icon: "animation", color: "primary" as const },
   Tools: { icon: "build", color: "secondary" as const },
   Default: { icon: "star", color: "white" as const },

@@ -10,7 +10,7 @@ export interface Skill {
 
 export const skillService = {
   getAllSkills: async (): Promise<Skill[]> => {
-    const response = await apiClient.get<Skill[]>("/skills");
-    return response.data;
+    const response = await apiClient.get<any>("/skills");
+    return response.data.data || [];
   },
 };

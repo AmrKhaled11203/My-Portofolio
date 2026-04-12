@@ -22,13 +22,13 @@ const mapProject = (p: any): Project => ({
 
 export const projectService = {
   getAllProjects: async (): Promise<Project[]> => {
-    const response = await apiClient.get<any[]>("/projects");
-    return response.data.map(mapProject);
+    const response = await apiClient.get<any>("/projects");
+    return (response.data.data || []).map(mapProject);
   },
 
   getProjectById: async (id: string): Promise<Project> => {
     const response = await apiClient.get<any>(`/projects/${id}`);
-    return mapProject(response.data);
+    return mapProject(response.data.data);
   },
 
   // These might be used in the dashboard
