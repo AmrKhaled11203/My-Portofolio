@@ -1,6 +1,14 @@
 import apiClient from "@/lib/api-client";
 import { Project } from "@/types/project";
 
+const ensureProtocol = (url: string) => {
+  if (!url || url === "#") return url;
+  if (!/^https?:\/\//i.test(url)) {
+    return `https://${url}`;
+  }
+  return url;
+};
+
 // Transform backend project to match frontend expectations if necessary
 const mapProject = (p: any): Project => ({
   ...p,
@@ -10,8 +18,8 @@ const mapProject = (p: any): Project => ({
   tech: p.techStack || p.tech || [],
   techStack: p.techStack || p.tech || [],
   links: {
-    live: p.liveUrl || p.links?.live || "#",
-    github: p.githubUrl || p.links?.github || "#",
+    live: ensureProtocol(p.liveUrl || p.links?.live || "#"),
+    github: ensureProtocol(p.githubUrl || p.links?.github || "#"),
   },
   // Ensure we get the raw backend URL for images
   image:

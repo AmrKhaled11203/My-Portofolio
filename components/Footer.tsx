@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
-import { staggerContainer, fadeUp } from "@/lib/animations";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Footer = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const footerRef = useRef<HTMLElement>(null);
 
   const navLinks = [
     { href: "#", label: "Home" },
@@ -21,160 +22,128 @@ const Footer = () => {
       href: "https://github.com/AmrKhaled11203",
       icon: "code",
       label: "GitHub",
-      hoverColor: "hover:text-primary hover:border-primary/40",
     },
     {
       href: "https://linkedin.com/in/amrkhaled11203",
       icon: "hub",
       label: "LinkedIn",
-      hoverColor: "hover:text-secondary hover:border-secondary/40",
     },
     {
       href: "mailto:amrkhaled11203@gmail.com",
       icon: "mail",
       label: "Email",
-      hoverColor: "hover:text-white hover:border-white/30",
     },
   ];
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Footer content fades + slides up as it enters viewport
+      gsap.from(".footer-content", {
+        y: 60,
+        opacity: 0,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top 85%",
+        },
+      });
+
+      // Large decorative text parallax — moves left slowly
+      gsap.to(".footer-bg-text", {
+        x: -200,
+        ease: "none",
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: "top bottom",
+          end: "bottom bottom",
+          scrub: 0.3,
+        },
+      });
+
+      // Social icons stagger in
+      gsap.from(".footer-social", {
+        scale: 0,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 0.5,
+        ease: "back.out(2)",
+        scrollTrigger: {
+          trigger: ".footer-socials-row",
+          start: "top 90%",
+        },
+      });
+
+    }, footerRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.footer
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className="border-t border-primary/10 py-12 px-4 bg-surface"
-    >
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          variants={staggerContainer(0.1)}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12"
-        >
-          {/* Brand */}
-          <motion.div variants={fadeUp}>
-            <motion.div
-              className="flex items-center gap-2 text-primary font-bold text-xl mb-4"
-              whileHover={{ x: 4 }}
-              transition={{ type: "spring", stiffness: 300 }}
-            >
-              <span className="material-symbols-outlined">terminal</span>
-              Amr.dev
-            </motion.div>
-            <p className="text-slate-400 text-sm leading-relaxed font-light mb-4">
-              Full Stack Developer based in Cairo, Egypt. Building scalable web
-              apps with clean UI and seamless UX.
+    <footer ref={footerRef} className="bg-black border-t-bold border-white/5 py-24 px-4 overflow-hidden relative">
+      <div className="footer-content max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-24">
+          
+          {/* Brand Column */}
+          <div className="lg:col-span-2">
+            <h4 className="text-6xl font-display text-white mb-8 italic tracking-tighter">
+              AMR<span className="text-primary not-italic">.KHALED</span>
+            </h4>
+            <p className="font-sans text-white/40 text-lg max-w-sm mb-10 leading-relaxed uppercase tracking-widest text-[12px]">
+              Crafting high-velocity digital products with a focus on bold design and architectural excellence.
             </p>
-            <p className="text-slate-600 text-xs font-mono">
-              Based in 127.0.0.1 ← Cairo, Egypt
-            </p>
-          </motion.div>
+            <div className="footer-socials-row flex gap-4">
+              {socials.map((s) => (
+                <a 
+                  key={s.label}
+                  href={s.href}
+                  className="footer-social w-14 h-14 bg-white/5 border-bold border-white/10 flex items-center justify-center text-white hover:bg-primary hover:text-black hover:border-black transition-all duration-300 shadow-bold"
+                >
+                  <span className="material-symbols-outlined text-2xl">{s.icon}</span>
+                </a>
+              ))}
+            </div>
+          </div>
 
-          {/* Navigation */}
-          <motion.div variants={fadeUp}>
-            <h5 className="text-white font-bold mb-4 uppercase text-xs tracking-widest">
-              Navigation
-            </h5>
-            <div className="space-y-2 text-sm text-slate-400 font-mono">
+          {/* Nav Column */}
+          <div>
+            <h5 className="font-display text-[11px] text-white uppercase tracking-[0.4em] mb-10 opacity-40">Section Index</h5>
+            <ul className="space-y-4">
               {navLinks.map((link) => (
-                <motion.a
-                  key={link.label}
-                  href={link.href}
-                  whileHover={{ x: 6, color: "var(--color-primary)" }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className="flex items-center gap-2 transition-colors"
-                >
-                  <span className="text-primary text-xs">&gt;&gt;</span>
-                  {link.label}
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* System Status */}
-          <motion.div variants={fadeUp}>
-            <h5 className="text-white font-bold mb-4 uppercase text-xs tracking-widest">
-              System Status
-            </h5>
-            <div className="space-y-3">
-              {[
-                {
-                  label: "Availability",
-                  value: "Open to work",
-                  valueClass: "text-green-400",
-                  pulse: true,
-                },
-                {
-                  label: "Location",
-                  value: "Cairo, Egypt",
-                  valueClass: "text-slate-300",
-                  pulse: false,
-                },
-                {
-                  label: "Current Role",
-                  value: "Front-End Dev",
-                  valueClass: "text-secondary italic",
-                  pulse: false,
-                },
-                {
-                  label: "Stack",
-                  value: "MERN + Next.js",
-                  valueClass: "text-primary",
-                  pulse: false,
-                },
-              ].map((row) => (
-                <div
-                  key={row.label}
-                  className="flex justify-between text-xs font-mono items-center"
-                >
-                  <span className="text-slate-500">{row.label}</span>
-                  <span
-                    className={`flex items-center gap-1.5 ${row.valueClass}`}
+                <li key={link.label}>
+                  <a 
+                    href={link.href}
+                    className="font-display text-xl text-white hover:text-secondary italic transition-colors"
                   >
-                    {row.pulse && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                    )}
-                    {row.value}
-                  </span>
-                </div>
+                    {link.label}
+                  </a>
+                </li>
               ))}
-            </div>
-          </motion.div>
-        </motion.div>
+            </ul>
+          </div>
 
-        {/* Bottom bar */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-white/5 gap-6"
-        >
-          <div className="flex items-center gap-4">
-            {socials.map((s) => (
-              <motion.a
-                key={s.label}
-                href={s.href}
-                target={s.href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                title={s.label}
-                whileHover={{ scale: 1.15, y: -2 }}
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className={`w-9 h-9 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 transition-colors ${s.hoverColor}`}
-              >
-                <span className="material-symbols-outlined text-[18px]">
-                  {s.icon}
-                </span>
-              </motion.a>
-            ))}
+          {/* Location Column */}
+          <div>
+            <h5 className="font-display text-[11px] text-white uppercase tracking-[0.4em] mb-10 opacity-40">Base of Ops</h5>
+            <p className="font-display text-xl text-white italic">CAIRO, EGYPT</p>
+            <p className="font-sans text-xs text-white/30 uppercase tracking-[0.2em] mt-4">2025 ALL RIGHTS RESERVED</p>
+            <div className="mt-10 pt-10 border-t border-white/10">
+               <div className="flex items-center gap-3">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                  <span className="text-[10px] font-display text-white/40 uppercase tracking-widest">Available for hire</span>
+               </div>
+            </div>
           </div>
-          <div className="text-[10px] font-mono text-slate-600 uppercase tracking-widest">
-            © 2025 AMR_KHALED_DEV // CAIRO_EGYPT // ALL_RIGHTS_RESERVED
-          </div>
-        </motion.div>
+
+        </div>
+
+        {/* Huge parallax background text */}
+        <div className="relative h-20 select-none pointer-events-none">
+          <p className="footer-bg-text absolute left-1/2 -translate-x-1/2 bottom-0 text-[180px] font-display text-white/[0.03] italic tracking-tighter leading-none whitespace-nowrap">
+            DESIGNED TO BE BOLD
+          </p>
+        </div>
       </div>
-    </motion.footer>
+    </footer>
   );
 };
 

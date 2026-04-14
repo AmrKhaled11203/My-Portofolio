@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
-import { fadeUp, staggerContainer, fadeLeft, popIn } from "@/lib/animations";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contactService } from "@/services/contactService";
 import { toast } from "sonner";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -13,6 +15,92 @@ const Contact = () => {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Section heading parallax — slides in from left
+      gsap.from(".contact-heading", {
+        x: -120,
+        opacity: 0,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".contact-heading",
+          start: "top 85%",
+        },
+      });
+
+      // Contact info cards — stagger in from left
+      gsap.utils.toArray<HTMLElement>(".contact-card").forEach((card, i) => {
+        gsap.from(card, {
+          x: -60,
+          opacity: 0,
+          duration: 0.7,
+          delay: i * 0.12,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: card,
+            start: "top 88%",
+          },
+        });
+      });
+
+      // Form container — slides in from right
+      gsap.from(".contact-form-container", {
+        x: 80,
+        opacity: 0,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".contact-form-container",
+          start: "top 80%",
+        },
+      });
+
+      // Background number parallax
+      gsap.to(".contact-bg-number", {
+        y: -160,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.5,
+        },
+      });
+
+      // Floating shapes
+      gsap.utils.toArray<HTMLElement>(".contact-shape").forEach((shape) => {
+        const speed = Number(shape.dataset.speed) || 100;
+        gsap.to(shape, {
+          y: -speed,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        });
+      });
+
+      // Glow orb parallax
+      gsap.to(".contact-glow", {
+        y: -80,
+        scale: 1.2,
+        ease: "none",
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.8,
+        },
+      });
+
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,293 +110,156 @@ const Contact = () => {
     }
 
     setIsSubmitting(true);
-    const toastId = toast.loading("Transmitting payload...");
+    const toastId = toast.loading("Sending message...");
 
     try {
       await contactService.sendMessage(formData);
-      toast.success("Connection established! Message received.", {
-        id: toastId,
-      });
+      toast.success("Message sent successfully!", { id: toastId });
       setFormData({ name: "", email: "", message: "" });
     } catch (error: any) {
       console.error(error);
-      toast.error(
-        error.response?.data?.message || "Transmission failed. Protocol error.",
-        { id: toastId },
-      );
+      toast.error(error.response?.data?.message || "Failed to send message.", { id: toastId });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
   };
 
-  const headerRef = useRef<HTMLDivElement>(null);
-  const headerInView = useInView(headerRef, { once: true, margin: "-60px" });
-
-  const cardsRef = useRef<HTMLDivElement>(null);
-  const cardsInView = useInView(cardsRef, { once: true, margin: "-40px" });
-
-  const formRef = useRef<HTMLDivElement>(null);
-  const formInView = useInView(formRef, { once: true, margin: "-40px" });
-
-  const contactCards = [
+  const contactOptions = [
     {
       href: "mailto:amrkhaled11203@gmail.com",
       icon: "mail",
       label: "Email",
       value: "amrkhaled11203@gmail.com",
-      accent: "primary" as const,
+      color: "primary",
     },
     {
       href: "https://linkedin.com/in/amrkhaled11203",
       icon: "hub",
       label: "LinkedIn",
       value: "amrkhaled11203",
-      accent: "secondary" as const,
+      color: "secondary",
     },
     {
       href: "https://github.com/AmrKhaled11203",
       icon: "code",
       label: "GitHub",
       value: "AmrKhaled11203",
-      accent: "white" as const,
+      color: "white",
     },
   ];
 
-  const accentStyles = {
-    primary: {
-      border: "border-primary/20 hover:border-primary/50 hover:bg-primary/5",
-      icon: "bg-primary/10 text-primary",
-      text: "group-hover:text-primary",
-    },
-    secondary: {
-      border:
-        "border-secondary/20 hover:border-secondary/50 hover:bg-secondary/5",
-      icon: "bg-secondary/10 text-secondary",
-      text: "group-hover:text-secondary",
-    },
-    white: {
-      border: "border-white/10 hover:border-white/30 hover:bg-white/5",
-      icon: "bg-white/5 text-slate-300",
-      text: "group-hover:text-white",
-    },
-  };
-
   return (
-    <section className="py-24 px-4 bg-background-dark/30" id="contact">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <motion.div
-          ref={headerRef}
-          variants={fadeUp}
-          initial="hidden"
-          animate={headerInView ? "visible" : "hidden"}
-          className="mb-16 text-center"
-        >
-          <h2 className="text-sm font-mono text-primary mb-2">
-            ssh amr@portfolio --request-connection
-          </h2>
-          <h3 className="text-4xl font-bold italic tracking-tighter uppercase">
-            Establish Connection
-          </h3>
-          <p className="text-slate-400 text-sm mt-4 max-w-md mx-auto leading-relaxed">
-            Have a project in mind or just want to say hello? Drop a message — I
-            usually respond within 24 hours.
-          </p>
-        </motion.div>
+    <section ref={sectionRef} className="py-32 px-4 bg-background-dark overflow-hidden relative" id="contact">
+      {/* Parallax background number */}
+      <div className="contact-bg-number absolute -top-20 -left-10 text-[25vw] font-display text-white/[0.02] pointer-events-none select-none italic leading-none">
+        04
+      </div>
 
-        {/* Quick contact cards */}
-        <motion.div
-          ref={cardsRef}
-          variants={staggerContainer(0.12)}
-          initial="hidden"
-          animate={cardsInView ? "visible" : "hidden"}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10"
-        >
-          {contactCards.map((card) => {
-            const styles = accentStyles[card.accent];
-            return (
-              <motion.a
-                key={card.label}
-                href={card.href}
-                target={card.href.startsWith("http") ? "_blank" : undefined}
-                rel="noreferrer"
-                variants={fadeUp}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                whileTap={{ scale: 0.97 }}
-                className={`flex items-center gap-3 p-4 rounded-xl border bg-surface/30 transition-all group ${styles.border}`}
-              >
-                <motion.div
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${styles.icon}`}
-                  whileHover={{ rotate: 6, scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 300 }}
+      {/* Floating shapes */}
+      <div data-speed="200" className="contact-shape absolute top-[12%] right-[12%] w-16 h-16 border-bold border-secondary/15 rotate-45 pointer-events-none" />
+      <div data-speed="150" className="contact-shape absolute bottom-[25%] left-[5%] w-8 h-8 bg-primary/10 pointer-events-none" />
+      <div data-speed="280" className="contact-shape absolute top-[65%] right-[30%] w-5 h-5 bg-white/5 rotate-12 pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
+          
+          {/* Left Side: Info */}
+          <div>
+            <div className="contact-heading mb-16">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="h-[3px] w-12 bg-secondary" />
+                <span className="font-display text-xs tracking-[0.4em] text-secondary uppercase">Connection</span>
+              </div>
+              <h3 className="text-7xl md:text-9xl font-display text-white mb-8 italic leading-[0.85]">
+                LET&apos;S <br /> <span className="text-primary not-italic underline decoration-secondary decoration-[10px] underline-offset-[12px]">COLLABORATE</span>
+              </h3>
+              <p className="font-sans text-white/50 text-lg max-w-md leading-relaxed">
+                Ready to turn your vision into a high-performance reality? Reach out directly or use the secure channel.
+              </p>
+            </div>
+
+            <div className="contact-grid flex flex-col gap-6">
+              {contactOptions.map((option) => (
+                <a 
+                  key={option.label}
+                  href={option.href}
+                  className="contact-card group flex items-center gap-8 p-8 bg-white/5 border-bold border-white/5 hover:border-white transition-all duration-500 shadow-bold hover:shadow-bold-primary"
                 >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {card.icon}
-                  </span>
-                </motion.div>
-                <div>
-                  <p className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-0.5">
-                    {card.label}
-                  </p>
-                  <p
-                    className={`text-xs text-slate-300 transition-colors truncate ${styles.text}`}
-                  >
-                    {card.value}
-                  </p>
-                </div>
-              </motion.a>
-            );
-          })}
-        </motion.div>
-
-        {/* Terminal-style form */}
-        <motion.div
-          ref={formRef}
-          initial={{ opacity: 0, y: 40 }}
-          animate={formInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          {/* Terminal title bar */}
-          <div className="terminal-header border border-primary/20 rounded-t-xl px-4 py-3 flex items-center justify-between">
-            <div className="flex gap-1.5">
-              <motion.div
-                className="w-3 h-3 rounded-full bg-red-500/50"
-                whileHover={{ scale: 1.3 }}
-              />
-              <motion.div
-                className="w-3 h-3 rounded-full bg-yellow-500/50"
-                whileHover={{ scale: 1.3 }}
-              />
-              <motion.div
-                className="w-3 h-3 rounded-full bg-green-500/50"
-                whileHover={{ scale: 1.3 }}
-              />
-            </div>
-            <div className="text-xs font-mono text-primary/60">
-              messenger.exe
-            </div>
-            <div className="w-12" />
-          </div>
-
-          <div className="bg-surface/50 border-x border-b border-primary/20 rounded-b-xl p-8 backdrop-blur-sm">
-            <div className="mb-8 font-mono text-sm">
-              <motion.p
-                className="text-secondary mb-1"
-                initial={{ opacity: 0 }}
-                animate={formInView ? { opacity: 1 } : {}}
-                transition={{ delay: 0.4 }}
-              >
-                &gt; Initializing secure tunnel...
-              </motion.p>
-              <motion.p
-                className="text-slate-500"
-                initial={{ opacity: 0 }}
-                animate={formInView ? { opacity: 1 } : {}}
-                transition={{ delay: 0.8 }}
-              >
-                &gt; Connection established. Awaiting data packet.
-              </motion.p>
-            </div>
-
-            <motion.form
-              className="grid grid-cols-1 md:grid-cols-2 gap-6"
-              variants={staggerContainer(0.1, 0.6)}
-              initial="hidden"
-              animate={formInView ? "visible" : "hidden"}
-              onSubmit={handleSubmit}
-            >
-              {[
-                {
-                  id: "name",
-                  label: "$ sender_name",
-                  placeholder: "_",
-                  type: "text",
-                },
-                {
-                  id: "email",
-                  label: "$ sender_endpoint",
-                  placeholder: "email@domain.com",
-                  type: "email",
-                },
-              ].map((field) => (
-                <motion.div
-                  key={field.id}
-                  variants={fadeUp}
-                  className="space-y-2"
-                >
-                  <label
-                    className="block text-[10px] font-mono text-primary uppercase tracking-widest"
-                    htmlFor={field.id}
-                  >
-                    {field.label}
-                  </label>
-                  <motion.input
-                    whileFocus={{
-                      borderColor: "var(--color-primary)",
-                      scale: 1.01,
-                    }}
-                    className="w-full bg-background-dark/50 border border-primary/20 rounded px-4 py-3 text-white font-mono text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-slate-700"
-                    id={field.id}
-                    placeholder={field.placeholder}
-                    type={field.type}
-                    value={formData[field.id as keyof typeof formData]}
-                    onChange={handleChange}
-                    disabled={isSubmitting}
-                  />
-                </motion.div>
+                  <div className={`w-16 h-16 bg-black border-bold ${option.color === 'primary' ? 'border-primary text-primary' : option.color === 'secondary' ? 'border-secondary text-secondary' : 'border-white text-white'} flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all duration-500`}>
+                    <span className="material-symbols-outlined text-3xl">{option.icon}</span>
+                  </div>
+                  <div>
+                    <p className="font-display text-[10px] text-white/40 uppercase tracking-widest mb-1">{option.label}</p>
+                    <p className="font-display text-lg text-white group-hover:text-primary transition-colors">{option.value}</p>
+                  </div>
+                </a>
               ))}
-
-              <motion.div variants={fadeUp} className="md:col-span-2 space-y-2">
-                <label
-                  className="block text-[10px] font-mono text-primary uppercase tracking-widest"
-                  htmlFor="message"
-                >
-                  $ payload_data
-                </label>
-                <motion.textarea
-                  whileFocus={{
-                    borderColor: "var(--color-primary)",
-                    scale: 1.005,
-                  }}
-                  className="w-full bg-background-dark/50 border border-primary/20 rounded px-4 py-3 text-white font-mono text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all h-32 resize-none placeholder:text-slate-700"
-                  id="message"
-                  placeholder="Type your message here..."
-                  value={formData.message}
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                />
-              </motion.div>
-
-              <motion.div
-                variants={fadeUp}
-                className="md:col-span-2 flex justify-center pt-2"
-              >
-                <motion.button
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="group relative px-12 py-4 bg-primary text-white font-bold rounded overflow-hidden transition-all flex items-center gap-2 uppercase tracking-widest text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                  type="submit"
-                  disabled={isSubmitting}
-                >
-                  <span className="material-symbols-outlined text-sm relative z-10">
-                    {isSubmitting ? "sync" : "send"}
-                  </span>
-                  <span className="relative z-10">
-                    {isSubmitting ? "Transmitting..." : "Transmit Data"}
-                  </span>
-                  <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-                </motion.button>
-              </motion.div>
-            </motion.form>
+            </div>
           </div>
-        </motion.div>
+
+          {/* Right Side: Form */}
+          <div className="contact-form-container relative">
+             {/* Parallax glow behind the form */}
+             <div className="contact-glow absolute inset-0 bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
+             <div className="relative bg-black border-bold border-white p-12 shadow-bold-primary">
+                <h4 className="text-3xl font-display text-white mb-10 uppercase italic">
+                   The <span className="text-primary">Secure</span> Channel
+                </h4>
+
+                <form onSubmit={handleSubmit} className="space-y-8">
+                   <div className="space-y-4">
+                      <label htmlFor="name" className="font-display text-[11px] text-white/40 uppercase tracking-[0.3em]">Identity</label>
+                      <input 
+                        type="text" 
+                        id="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        placeholder="YOUR NAME"
+                        className="w-full bg-white/5 border-bold border-white/10 p-6 text-white font-display text-sm tracking-widest focus:border-primary focus:bg-white/10 outline-none transition-all placeholder:text-white/10 uppercase"
+                      />
+                   </div>
+
+                   <div className="space-y-4">
+                      <label htmlFor="email" className="font-display text-[11px] text-white/40 uppercase tracking-[0.3em]">Endpoint</label>
+                      <input 
+                        type="email" 
+                        id="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="YOUR@EMAIL.COM"
+                        className="w-full bg-white/5 border-bold border-white/10 p-6 text-white font-display text-sm tracking-widest focus:border-secondary focus:bg-white/10 outline-none transition-all placeholder:text-white/10 uppercase"
+                      />
+                   </div>
+
+                   <div className="space-y-4">
+                      <label htmlFor="message" className="font-display text-[11px] text-white/40 uppercase tracking-[0.3em]">Protocol Payload</label>
+                      <textarea 
+                        id="message"
+                        rows={5}
+                        value={formData.message}
+                        onChange={handleChange}
+                        placeholder="HOW CAN I HELP?"
+                        className="w-full bg-white/5 border-bold border-white/10 p-6 text-white font-display text-sm tracking-widest focus:border-primary focus:bg-white/10 outline-none transition-all placeholder:text-white/10 uppercase resize-none"
+                      />
+                   </div>
+
+                   <button 
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full bg-primary text-black font-display text-sm uppercase tracking-[0.3em] py-8 border-bold border-black shadow-bold hover:shadow-none hover:translate-x-2 hover:translate-y-2 transition-all disabled:opacity-50"
+                   >
+                    {isSubmitting ? "TRANSMITTING..." : "OPEN CONNECTION"}
+                   </button>
+                </form>
+             </div>
+          </div>
+
+        </div>
       </div>
     </section>
   );

@@ -1,59 +1,55 @@
-import Link from "next/link";
+"use client";
+
+import Image from "next/image";
 import { Project } from "@/types/project";
-import { accentMap } from "@/data/projects";
 
 type Props = {
   project: Project;
-  /** "featured" renders the tall scroll-pan image card; "list" renders a compact row */
+  /** "featured" renders the tall card; "list" renders a compact row */
   variant?: "featured" | "list";
 };
 
 /**
  * Placeholder shown when project.image is null.
- * The gradient picks up the project accent color.
  */
 function ImagePlaceholder({ category }: { category: Project["category"] }) {
   const gradients = {
-    primary:
-      "bg-linear-to-br from-primary/20 via-fuchsia-950 to-background-dark",
-    secondary:
-      "bg-linear-to-br from-secondary/20 via-cyan-950 to-background-dark",
-    white: "bg-linear-to-br from-white/10 via-slate-900 to-background-dark",
-  };
-  const icons = {
-    primary: "phone_iphone",
-    secondary: "campaign",
-    white: "eco",
+    primary: "bg-primary/20",
+    secondary: "bg-secondary/20",
+    white: "bg-white/10",
   };
 
   return (
-    <div
-      className={`w-full h-full flex flex-col items-center justify-center gap-4 ${gradients[category]}`}
-    >
-      <span className="material-symbols-outlined text-6xl text-white/10">
-        {icons[category]}
+    <div className={`w-full h-full flex flex-col items-center justify-center gap-4 ${gradients[category]}`}>
+      <span className="material-symbols-outlined text-6xl text-white/10 group-hover:text-white/30 transition-colors">
+        web
       </span>
-      <p className="text-[10px] font-mono text-white/20 uppercase tracking-widest">
-        image coming soon
+      <p className="font-display text-[8px] text-white/20 uppercase tracking-[0.3em]">
+        Image Pending
       </p>
     </div>
   );
 }
 
 export default function ProjectCard({ project, variant = "featured" }: Props) {
-  const accent = accentMap[project.category];
+  const borderColors = {
+    primary: "border-primary",
+    secondary: "border-secondary",
+    white: "border-white/40",
+  };
 
   if (variant === "list") {
     return (
-      <div
-        className={`group flex flex-col sm:flex-row gap-6 p-5 rounded-xl border ${accent.border} ${accent.hoverBorder} bg-surface/20 backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5`}
-      >
+      <div className={`group flex flex-col sm:flex-row gap-8 p-6 bg-black border-bold ${borderColors[project.category]} shadow-bold hover:shadow-bold-primary transition-all duration-300`}>
         {/* Thumbnail */}
-        <div className="w-full sm:w-48 h-32 rounded-lg overflow-hidden shrink-0 border border-white/5">
+        <div className="w-full sm:w-60 h-40 overflow-hidden shrink-0 border-bold border-black relative">
           {project.image ? (
-            <div
-              className="w-full h-full bg-cover bg-top bg-no-repeat transition-all duration-2600 ease-in-out group-hover:bg-bottom"
-              style={{ backgroundImage: `url(${project.image})` }}
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              sizes="240px"
+              className="object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-110"
             />
           ) : (
             <ImagePlaceholder category={project.category} />
@@ -61,51 +57,34 @@ export default function ProjectCard({ project, variant = "featured" }: Props) {
         </div>
 
         {/* Info */}
-        <div className="flex flex-col flex-1 min-w-0">
-          {/* <span
-            className={`text-[10px] font-mono ${accent.text} uppercase tracking-widest mb-1`}
-          >
-            {project.type}
-          </span> */}
-          <h3
-            className={`text-lg font-bold mb-2 group-hover:${accent.text} transition-colors`}
-          >
+        <div className="flex flex-col flex-1">
+          <h3 className="text-3xl font-display text-white mb-4 group-hover:text-primary transition-colors italic">
             {project.title}
           </h3>
-          {/* <p className="text-sm text-slate-400 leading-relaxed mb-3 flex-1">
-            {project.description}
-          </p> */}
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {project.tech.map((t) => (
-              <span
-                key={t}
-                className={`px-2 py-0.5 rounded text-[10px] font-mono border ${accent.tag} bg-surface/50`}
-              >
+          <div className="flex flex-wrap gap-3 mb-6">
+            {(project.tech || project.techStack || []).map((t) => (
+              <span key={t} className="text-[10px] font-display text-white/40 uppercase tracking-widest border border-white/10 px-2 py-1">
                 {t}
               </span>
             ))}
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-8 mt-auto">
             <a
               href={project.links.live}
               target="_blank"
               rel="noreferrer"
-              className={`flex items-center gap-1.5 text-xs font-mono ${accent.text} hover:opacity-70 transition-opacity`}
+              className="flex items-center gap-2 text-[10px] font-display text-white uppercase tracking-widest hover:text-primary transition-colors"
             >
-              <span className="material-symbols-outlined text-[14px]">
-                open_in_new
-              </span>
+              <span className="material-symbols-outlined text-sm">open_in_new</span>
               Live Demo
             </a>
             <a
               href={project.links.github}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-white transition-colors"
+              className="flex items-center gap-2 text-[10px] font-display text-white/40 uppercase tracking-widest hover:text-white transition-colors"
             >
-              <span className="material-symbols-outlined text-[14px]">
-                code
-              </span>
+              <span className="material-symbols-outlined text-sm">code</span>
               Source
             </a>
           </div>
@@ -114,78 +93,57 @@ export default function ProjectCard({ project, variant = "featured" }: Props) {
     );
   }
 
-  // ------ "featured" variant: tall scroll-pan card ------
   return (
-    <div className="flex flex-col h-full">
-      <div
-        className={`group relative h-full flex flex-col rounded-2xl overflow-hidden border ${accent.border} shadow-sm transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 hover:shadow-primary/10`}
-      >
-        {/* Accent top bar */}
-        <div className={`h-0.5 w-full ${accent.bar} opacity-60`} />
+    <div className={`group relative flex flex-col bg-black border-bold ${borderColors[project.category]} shadow-bold transition-all duration-500 hover:shadow-bold-secondary hover:-translate-y-2 h-full uppercase`}>
+      {/* Decorative tag */}
+      <div className="absolute top-4 left-4 z-20 bg-white text-black px-4 py-1 font-display text-[10px] tracking-widest border-bold border-black shadow-bold-primary opacity-0 group-hover:opacity-100 transition-all duration-300 -translate-x-2 group-hover:translate-x-0">
+        {project.type?.split("·")[0]}
+      </div>
 
-        {/* Scroll-pan image — bg scrolls from top to bottom on hover */}
-        <div className="relative h-[500px] overflow-hidden shrink-0">
-          {project.image ? (
-            <div
-              className="w-full h-full bg-cover bg-top bg-no-repeat transition-all duration-2600 ease-in-out group-hover:bg-bottom group-hover:scale-[1.02]"
-              style={{ backgroundImage: `url(${project.image})` }}
-            />
-          ) : (
-            <ImagePlaceholder category={project.category} />
-          )}
+      {/* Image container — tall screenshots shown from top, pans down on hover */}
+      <div className="relative h-[480px] overflow-hidden border-b-bold border-black">
+        {project.image ? (
+          <Image
+            src={project.image}
+            alt={project.title}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover object-top transition-all duration-[3000ms] ease-in-out group-hover:object-bottom grayscale group-hover:grayscale-0"
+          />
+        ) : (
+          <ImagePlaceholder category={project.category} />
+        )}
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black via-black/40 to-transparent pointer-events-none" />
+      </div>
 
-          {/* Overlay fade at bottom */}
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-background-dark/90 to-transparent pointer-events-none" />
+      <div className="p-8 grow flex flex-col bg-black">
+        <h3 className="text-4xl font-display text-white mb-2 leading-none italic group-hover:text-secondary transition-colors">
+          {project.title}
+        </h3>
+        <p className="text-[10px] font-display text-white/40 tracking-[0.2em] mb-6">
+          {project.type}
+        </p>
+
+        <div className="flex flex-wrap gap-2 mb-8">
+          {(project.tech || project.techStack || []).slice(0, 4).map((t) => (
+            <span key={t} className="text-[9px] font-display text-white/20 border border-white/5 px-2 py-1">
+              {t}
+            </span>
+          ))}
         </div>
 
-        {/* Card content */}
-        <div className="p-5 bg-surface/40 backdrop-blur-sm flex-1 flex flex-col">
-          <h3
-            className={`text-xl font-bold mb-3 group-hover:${accent.text} transition-colors duration-300 line-clamp-1`}
-          >
-            {project.title}
-          </h3>
-
-          <div className="flex flex-wrap gap-1.5 mb-6">
-            {project.tech.map((t) => (
-              <span
-                key={t}
-                className={`px-2 py-0.5 rounded text-[10px] font-mono border ${accent.tag} bg-surface/60`}
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-4 pt-4 border-t border-white/5 mt-auto">
-            <a
-              href={project.links.live}
-              target="_blank"
-              rel="noreferrer"
-              className={`flex items-center gap-1.5 text-xs font-mono ${accent.text} hover:opacity-70 transition-opacity`}
-            >
-              <span className="material-symbols-outlined text-[14px]">
-                open_in_new
-              </span>
-              Live Demo
+        <div className="mt-auto flex items-center justify-between pt-6 border-t border-white/10">
+          <div className="flex gap-6">
+            <a href={project.links.live} target="_blank" rel="noreferrer" className="text-white/60 hover:text-primary transition-colors">
+              <span className="material-symbols-outlined">language</span>
             </a>
-            <a
-              href={project.links.github}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-white transition-colors"
-            >
-              <span className="material-symbols-outlined text-[14px]">
-                code
-              </span>
-              Source
+            <a href={project.links.github} target="_blank" rel="noreferrer" className="text-white/60 hover:text-secondary transition-colors">
+              <span className="material-symbols-outlined">code</span>
             </a>
-            <span
-              className={`ml-auto material-symbols-outlined ${accent.text} opacity-0 group-hover:opacity-100 transition-opacity text-[18px]`}
-            >
-              arrow_forward
-            </span>
           </div>
+          <span className="material-symbols-outlined text-white/20 group-hover:text-primary group-hover:translate-x-2 transition-all">
+            arrow_forward
+          </span>
         </div>
       </div>
     </div>

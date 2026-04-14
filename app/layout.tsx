@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Archivo_Black, JetBrains_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const archivoBlack = Archivo_Black({
+  variable: "--font-archivo-black",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -20,6 +26,7 @@ export const metadata: Metadata = {
 
 import { Toaster } from "sonner";
 import SmoothScroll from "@/components/SmoothScroll";
+import Preloader from "@/components/Preloader";
 
 export default function RootLayout({
   children,
@@ -35,9 +42,10 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased`}
+        className={`${inter.variable} ${archivoBlack.variable} ${jetbrainsMono.variable} antialiased`}
       >
         <div className="noise-overlay"></div>
+        <Preloader />
         <SmoothScroll>{children}</SmoothScroll>
         <Toaster position="bottom-right" theme="dark" richColors />
       </body>
